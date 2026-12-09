@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEMO - Formulir PMB SMP Contoh Nusantara</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="demo-banner">DEMO RIVENHOLD - DATA DAN SEKOLAH FIKTIF, BUKAN KLIEN ASLI</div>
+<header class="topbar">
+  <div class="brand">SMP Contoh Nusantara (DEMO)</div>
+  <div class="sub">Formulir Pendaftaran Murid Baru</div>
+</header>
+<nav class="tabs">
+  <a href="index.html">Info PMB</a>
+  <a href="daftar.html" class="active">Daftar Sekarang</a>
+  <a href="admin.html">Panel Admin</a>
+</nav>
+<main>
+  <div class="success-box" id="successBox">Pendaftaran berhasil dikirim. Nomor pendaftaran: <b id="successId"></b>. Panitia akan memverifikasi data Anda.</div>
+
+  <form class="card" id="pmbForm" novalidate>
+    <h2>Data Calon Murid</h2>
+
+    <div class="field" data-field="nama">
+      <label for="nama">Nama Lengkap</label>
+      <input type="text" id="nama" placeholder="Contoh: Ahmad Fajar Ramadhan">
+      <div class="error">Nama wajib diisi (minimal 3 huruf).</div>
+    </div>
+
+    <div class="field" data-field="nisn">
+      <label for="nisn">NISN</label>
+      <input type="text" id="nisn" placeholder="10 digit, contoh: 0098765432" maxlength="10">
+      <div class="error">NISN harus 10 digit angka.</div>
+    </div>
+
+    <div class="field" data-field="asalSD">
+      <label for="asalSD">Asal Sekolah (SD)</label>
+      <input type="text" id="asalSD" placeholder="Contoh: SDN Contoh 01">
+      <div class="error">Asal sekolah wajib diisi.</div>
+    </div>
+
+    <div class="field" data-field="program">
+      <label for="program">Pilihan Program</label>
+      <select id="program">
+        <option value="">Pilih program</option>
+        <option value="Reguler">Reguler</option>
+        <option value="Kelas Unggulan">Kelas Unggulan</option>
+      </select>
+      <div class="error">Pilih salah satu program.</div>
+    </div>
+
+    <div class="field" data-field="gelombang">
+      <label for="gelombang">Gelombang Pendaftaran</label>
+      <select id="gelombang">
+        <option value="">Pilih gelombang</option>
+        <option value="Gelombang 1">Gelombang 1 (1-31 Des 2026)</option>
+        <option value="Gelombang 2">Gelombang 2 (1-31 Jan 2027)</option>
+        <option value="Gelombang 3">Gelombang 3 (1 Feb-15 Mar 2027)</option>
+      </select>
+      <div class="error">Pilih salah satu gelombang.</div>
+    </div>
+
+    <h2>Kontak Orang Tua / Wali</h2>
+
+    <div class="field" data-field="noHp">
+      <label for="noHp">No. HP / WhatsApp</label>
+      <input type="text" id="noHp" placeholder="08xxxxxxxxxx">
+      <div class="error">No. HP minimal 10 digit angka.</div>
+    </div>
+
+    <div class="field" data-field="email">
+      <label for="email">Email</label>
+      <input type="text" id="email" placeholder="nama@email.com">
+      <div class="error">Format email tidak valid.</div>
+    </div>
+
+    <div class="field" data-field="alamat">
+      <label for="alamat">Alamat</label>
+      <input type="text" id="alamat" placeholder="Alamat tempat tinggal">
+      <div class="error">Alamat wajib diisi.</div>
+    </div>
+
+    <h2>Upload Dokumen (contoh, tidak benar-benar terkirim)</h2>
+
+    <div class="field" data-field="dokKk">
+      <label>Fotokopi Kartu Keluarga</label>
+      <div class="file-row">
+        <input type="file" id="dokKk">
+        <span class="file-status" id="statusKk">Belum upload</span>
+      </div>
+      <div class="error">Dokumen KK wajib diupload.</div>
+    </div>
+
+    <div class="field" data-field="dokAkte">
+      <label>Fotokopi Akte Lahir</label>
+      <div class="file-row">
+        <input type="file" id="dokAkte">
+        <span class="file-status" id="statusAkte">Belum upload</span>
+      </div>
+      <div class="error">Dokumen akte lahir wajib diupload.</div>
+    </div>
+
+    <div class="field" data-field="dokRapor">
+      <label>Fotokopi Rapor</label>
+      <div class="file-row">
+        <input type="file" id="dokRapor">
+        <span class="file-status" id="statusRapor">Belum upload</span>
+      </div>
+      <div class="error">Dokumen rapor wajib diupload.</div>
+    </div>
+
+    <button type="submit" class="submit-btn">Kirim Pendaftaran</button>
+    <p class="hint" style="text-align:center;margin-top:10px;">File tidak benar-benar diupload ke server mana pun. Ini demo, hanya menyimpan nama file di browser Anda.</p>
+  </form>
+</main>
+<footer class="demo-foot">Dibuat oleh Rivenhold untuk keperluan demo. Bukan situs sekolah asli.</footer>
+<script src="script.js"></script>
+<script>
+function rhFileStatus(inputId, statusId) {
+  const input = document.getElementById(inputId);
+  const status = document.getElementById(statusId);
+  input.addEventListener("change", () => {
+    if (input.files && input.files[0]) {
+      status.textContent = input.files[0].name;
+      status.classList.add("done");
+    } else {
+      status.textContent = "Belum upload";
+      status.classList.remove("done");
+    }
+  });
+}
+rhFileStatus("dokKk", "statusKk");
+rhFileStatus("dokAkte", "statusAkte");
+rhFileStatus("dokRapor", "statusRapor");
+
+function setInvalid(field, invalid) {
+  const el = document.querySelector('.field[data-field="' + field + '"]');
+  el.classList.toggle("invalid", invalid);
+}
+
+document.getElementById("pmbForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  const nama = document.getElementById("nama").value.trim();
+  const nisn = document.getElementById("nisn").value.trim();
+  const asalSD = document.getElementById("asalSD").value.trim();
+  const program = document.getElementById("program").value;
+  const gelombang = document.getElementById("gelombang").value;
+  const noHp = document.getElementById("noHp").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const alamat = document.getElementById("alamat").value.trim();
+  const kk = document.getElementById("dokKk").files.length > 0;
+  const akte = document.getElementById("dokAkte").files.length > 0;
+  const rapor = document.getElementById("dokRapor").files.length > 0;
+
+  let ok = true;
+  const checks = [
+    ["nama", nama.length >= 3],
+    ["nisn", /^[0-9]{10}$/.test(nisn)],
+    ["asalSD", asalSD.length >= 3],
+    ["program", program !== ""],
+    ["gelombang", gelombang !== ""],
+    ["noHp", /^[0-9]{10,14}$/.test(noHp)],
+    ["email", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)],
+    ["alamat", alamat.length >= 5],
+    ["dokKk", kk],
+    ["dokAkte", akte],
+    ["dokRapor", rapor],
+  ];
+  checks.forEach(([field, valid]) => {
+    setInvalid(field, !valid);
+    if (!valid) ok = false;
+  });
+
+  if (!ok) {
+    document.querySelector(".field.invalid").scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+
+  const entry = rhAdd({
+    nama, nisn, asalSD, program, gelombang, noHp, email, alamat,
+    dokumen: { kk, akte, rapor },
+  });
+
+  document.getElementById("successId").textContent = entry.id;
+  document.getElementById("successBox").classList.add("show");
+  document.getElementById("pmbForm").reset();
+  document.getElementById("statusKk").textContent = "Belum upload";
+  document.getElementById("statusKk").classList.remove("done");
+  document.getElementById("statusAkte").textContent = "Belum upload";
+  document.getElementById("statusAkte").classList.remove("done");
+  document.getElementById("statusRapor").textContent = "Belum upload";
+  document.getElementById("statusRapor").classList.remove("done");
+  document.querySelectorAll(".field.invalid").forEach((el) => el.classList.remove("invalid"));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+</script>
+<p style="text-align:center;font-size:13px;color:#64748b;margin:32px 16px">Demo dibuat oleh <b>Rivenhold</b>, software house Indonesia. Mau sistem seperti ini untuk sekolahmu? <a href="https://wa.me/6289678575754" style="color:#0d9488">Konsultasi gratis lewat WhatsApp</a></p>
+</body>
+</html>

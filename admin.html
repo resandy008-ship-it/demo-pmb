@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEMO - Panel Admin PMB SMP Contoh Nusantara</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="demo-banner">DEMO RIVENHOLD - DATA DAN SEKOLAH FIKTIF, BUKAN KLIEN ASLI</div>
+<header class="topbar">
+  <div class="brand">SMP Contoh Nusantara (DEMO)</div>
+  <div class="sub">Panel Admin Panitia PMB</div>
+</header>
+<nav class="tabs">
+  <a href="index.html">Info PMB</a>
+  <a href="daftar.html">Daftar Sekarang</a>
+  <a href="admin.html" class="active">Panel Admin</a>
+</nav>
+<main>
+  <div class="stat-grid" id="statGrid"></div>
+
+  <div class="card">
+    <h2>Rekap per Gelombang</h2>
+    <table class="gelombang" id="recapTable">
+      <thead><tr><th>Gelombang</th><th>Baru</th><th>Diverifikasi</th><th>Diterima</th><th>Ditolak</th><th>Total</th></tr></thead>
+      <tbody id="recapBody"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Daftar Pendaftar</h2>
+    <div class="toolbar">
+      <select id="filterStatus">
+        <option value="">Semua Status</option>
+        <option value="Baru">Baru</option>
+        <option value="Diverifikasi">Diverifikasi</option>
+        <option value="Diterima">Diterima</option>
+        <option value="Ditolak">Ditolak</option>
+      </select>
+      <select id="filterGelombang">
+        <option value="">Semua Gelombang</option>
+        <option value="Gelombang 1">Gelombang 1</option>
+        <option value="Gelombang 2">Gelombang 2</option>
+        <option value="Gelombang 3">Gelombang 3</option>
+      </select>
+      <button class="btn-sm" id="exportBtn">Export CSV</button>
+      <button class="btn-sm secondary" id="resetBtn">Reset Data Demo</button>
+    </div>
+    <div class="table-wrap">
+      <table class="data" id="dataTable">
+        <thead>
+          <tr>
+            <th>No. Daftar</th><th>Nama</th><th>NISN</th><th>Asal SD</th><th>Program</th>
+            <th>Gelombang</th><th>No. HP</th><th>Dokumen</th><th>Tanggal</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="dataBody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<footer class="demo-foot">Dibuat oleh Rivenhold untuk keperluan demo. Bukan situs sekolah asli.</footer>
+<script src="script.js"></script>
+<script>
+const STATUSES = ["Baru", "Diverifikasi", "Diterima", "Ditolak"];
+const GELOMBANGS = ["Gelombang 1", "Gelombang 2", "Gelombang 3"];
+
+function docLabel(d) {
+  const n = (d.kk ? 1 : 0) + (d.akte ? 1 : 0) + (d.rapor ? 1 : 0);
+  return n + "/3";
+}
+
+function renderStats(list) {
+  const grid = document.getElementById("statGrid");
+  const total = list.length;
+  const cards = [
+    ["Total Pendaftar", total],
+    ["Baru", list.filter((x) => x.status === "Baru").length],
+    ["Diverifikasi", list.filter((x) => x.status === "Diverifikasi").length],
+    ["Diterima", list.filter((x) => x.status === "Diterima").length],
+  ];
+  grid.innerHTML = cards.map(([lbl, num]) =>
+    '<div class="stat-card"><div class="num">' + num + '</div><div class="lbl">' + lbl + '</div></div>'
+  ).join("");
+}
+
+function renderRecap(list) {
+  const body = document.getElementById("recapBody");
+  body.innerHTML = GELOMBANGS.map((g) => {
+    const rows = list.filter((x) => x.gelombang === g);
+    const c = (s) => rows.filter((x) => x.status === s).length;
+    return "<tr><td>" + g + "</td><td>" + c("Baru") + "</td><td>" + c("Diverifikasi") + "</td><td>" + c("Diterima") + "</td><td>" + c("Ditolak") + "</td><td>" + rows.length + "</td></tr>";
+  }).join("");
+}
+
+function renderTable() {
+  const all = rhLoad();
+  const fStatus = document.getElementById("filterStatus").value;
+  const fGelombang = document.getElementById("filterGelombang").value;
+  let list = all.slice();
+  if (fStatus) list = list.filter((x) => x.status === fStatus);
+  if (fGelombang) list = list.filter((x) => x.gelombang === fGelombang);
+
+  renderStats(all);
+  renderRecap(all);
+
+  const body = document.getElementById("dataBody");
+  if (list.length === 0) {
+    body.innerHTML = '<tr class="empty-row"><td colspan="10">Tidak ada data untuk filter ini.</td></tr>';
+    return;
+  }
+  body.innerHTML = list.map((x) => {
+    const options = STATUSES.map((s) => '<option value="' + s + '"' + (s === x.status ? " selected" : "") + ">" + s + "</option>").join("");
+    return "<tr>" +
+      "<td>" + x.id + "</td>" +
+      "<td>" + x.nama + "</td>" +
+      "<td>" + x.nisn + "</td>" +
+      "<td>" + x.asalSD + "</td>" +
+      "<td>" + x.program + "</td>" +
+      "<td>" + x.gelombang + "</td>" +
+      "<td>" + x.noHp + "</td>" +
+      "<td>" + docLabel(x.dokumen) + "</td>" +
+      "<td>" + x.tanggal + "</td>" +
+      '<td><select class="status-select" data-id="' + x.id + '">' + options + "</select></td>" +
+      "</tr>";
+  }).join("");
+
+  document.querySelectorAll(".status-select").forEach((sel) => {
+    sel.addEventListener("change", () => {
+      const id = sel.getAttribute("data-id");
+      const data = rhLoad();
+      const item = data.find((x) => x.id === id);
+      if (item) {
+        item.status = sel.value;
+        rhSave(data);
+        renderTable();
+      }
+    });
+  });
+}
+
+function toCsvValue(v) {
+  const s = String(v ?? "");
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const list = rhLoad();
+  const header = ["No. Daftar", "Nama", "NISN", "Asal SD", "Program", "Gelombang", "No HP", "Email", "Alamat", "Dokumen Lengkap", "Tanggal", "Status"];
+  const rows = list.map((x) => [x.id, x.nama, x.nisn, x.asalSD, x.program, x.gelombang, x.noHp, x.email, x.alamat, docLabel(x.dokumen), x.tanggal, x.status]);
+  const csv = [header, ...rows].map((r) => r.map(toCsvValue).join(",")).join("\r\n");
+  const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "rekap-pendaftar-pmb-demo.csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  localStorage.removeItem(RH_KEY);
+  rhLoad();
+  renderTable();
+});
+
+document.getElementById("filterStatus").addEventListener("change", renderTable);
+document.getElementById("filterGelombang").addEventListener("change", renderTable);
+
+renderTable();
+</script>
+<p style="text-align:center;font-size:13px;color:#64748b;margin:32px 16px">Demo dibuat oleh <b>Rivenhold</b>, software house Indonesia. Mau sistem seperti ini untuk sekolahmu? <a href="https://wa.me/6289678575754" style="color:#0d9488">Konsultasi gratis lewat WhatsApp</a></p>
+</body>
+</html>
